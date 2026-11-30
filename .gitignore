@@ -1,0 +1,30 @@
+# OS & Editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.iml
+
+# Java / Maven / Spring Boot
+backend/target/
+backend/.mvn/wrapper/maven-wrapper.jar
+*.log
+
+# Node / Cloudflare Worker / Frontend
+node_modules/
+worker/node_modules/
+worker/.wrangler/
+worker/dist/
+frontend/node_modules/
+frontend/dist/
+.vercel/
+.railway/
+
+# Env & Secrets
+.env
+.env.*
+!.env.example
+.dev.vars
+*.db
+*.mv.db
+*.trace.db
