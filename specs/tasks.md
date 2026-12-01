@@ -49,12 +49,12 @@ Trazabilidad completa respecto a los Criterios de Aceptación (`AC-001` a `AC-00
 - **AC correspondientes:** `AC-004` (requiere credenciales del usuario en entorno real)
 
 ### T8: Integración extremo a extremo (A + B)
-- [ ] Validar pruebas locales automatizadas (backend + worker + frontend)
-- [ ] Documentar checklist de verificación E2E en línea
+- [x] Validar pruebas locales automatizadas (backend + worker + frontend)
+- [x] Documentar checklist de verificación E2E en línea en `README-DEPLOY.md`
 - **AC correspondientes:** `AC-001`, `AC-002`, `AC-004`
 
 ### T9: Preparación de la presentación y cierre de documentación (A + B)
-- [ ] Completar `README.md` principal con arquitectura, BD, endpoints y pruebas
-- [ ] Completar `README-DEPLOY.md` con guía paso a paso para Railway y terminal de Cloudflare
-- [ ] Actualizar `specs/plan.md` y `specs/tasks.md`
+- [x] Completar `README.md` principal con arquitectura, BD, endpoints y pruebas
+- [x] Completar `README-DEPLOY.md` con guía paso a paso para Railway y terminal de Cloudflare
+- [x] Actualizar `specs/plan.md` y `specs/tasks.md`
 - **AC correspondientes:** `AC-005`
