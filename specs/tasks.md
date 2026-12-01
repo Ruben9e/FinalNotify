@@ -32,12 +32,12 @@ Trazabilidad completa respecto a los Criterios de Aceptación (`AC-001` a `AC-00
 - **AC correspondientes:** `AC-001`, `AC-004`
 
 ### T5: Páginas del frontend (B)
-- [ ] Página principal con formulario (`to`, `content`, botón enviar)
-- [ ] Validación en cliente (`El correo electrónico del destinatario es obligatorio`, `Formato de correo incorrecto`)
-- [ ] Límite de frecuencia de 30 segundos por sesión (`NFR-004`)
-- [ ] Mensajes de estado (`Notificación enviada` / `Error al enviar` + motivo)
-- [ ] Lista de notificaciones recientes ordenadas por fecha descendente (`AC-003`)
-- [ ] Wrapper ligero `server.js` para inyectar `BACKEND_URL` en Railway + `vercel.json` para Vercel
+- [x] Página principal con formulario (`to`, `content`, botón enviar)
+- [x] Validación en cliente (`El correo electrónico del destinatario es obligatorio`, `Formato de correo incorrecto`)
+- [x] Límite de frecuencia de 30 segundos por sesión (`NFR-004`)
+- [x] Mensajes de estado (`Notificación enviada` / `Error al enviar` + motivo)
+- [x] Lista de notificaciones recientes ordenadas por fecha descendente (`AC-003`)
+- [x] Wrapper ligero `server.js` para inyectar `BACKEND_URL` en Railway + `vercel.json` para Vercel
 - **AC correspondientes:** `AC-001`, `AC-002`, `AC-003`
 
 ### T6: Despliegue del backend en Railway (A)

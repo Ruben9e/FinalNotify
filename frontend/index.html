@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FinalNotify — Notificaciones de Fin de Trimestre</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="container">
+      <header class="hero">
+        <span class="badge-pill">FinalNotify v2.0</span>
+        <h1>Notificaciones de Fin de Trimestre</h1>
+        <p class="subtitle">
+          Ingresa el correo del destinatario y el mensaje para enviar una notificación inmediata.
+        </p>
+      </header>
+
+      <section class="card" aria-labelledby="form-title">
+        <h2 id="form-title">Nueva notificación</h2>
+        <form id="notifyForm" novalidate>
+          <div class="field">
+            <label for="recipientEmail">Correo electrónico del destinatario</label>
+            <input
+              id="recipientEmail"
+              name="to"
+              type="email"
+              autocomplete="email"
+              placeholder="destinatario@ejemplo.com"
+              required
+            />
+          </div>
+
+          <div class="field">
+            <label for="content">Contenido del mensaje</label>
+            <textarea
+              id="content"
+              name="content"
+              rows="4"
+              placeholder="Ej. Tus calificaciones finales del trimestre ya están disponibles."
+              required
+            ></textarea>
+          </div>
+
+          <div class="actions">
+            <button id="submitBtn" type="submit" class="btn-primary">
+              Enviar notificación
+            </button>
+            <span id="cooldownHint" class="cooldown-hint" aria-live="polite"></span>
+          </div>
+        </form>
+
+        <div
+          id="feedback"
+          class="feedback hidden"
+          role="status"
+          aria-live="polite"
+        ></div>
+      </section>
+
+      <section class="card" aria-labelledby="history-title">
+        <div class="section-header">
+          <h2 id="history-title">Historial de notificaciones recientes</h2>
+          <button id="refreshBtn" type="button" class="btn-secondary">
+            Actualizar lista
+          </button>
+        </div>
+
+        <div id="listState" class="list-state">Cargando notificaciones...</div>
+        <ul id="notificationsList" class="notifications-list" aria-live="polite"></ul>
+      </section>
+    </main>
+
+    <script src="./config.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>
