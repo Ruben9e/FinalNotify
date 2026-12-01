@@ -11,9 +11,9 @@ Trazabilidad completa respecto a los Criterios de Aceptación (`AC-001` a `AC-00
 - **AC correspondientes:** `AC-005`
 
 ### T2: Esqueleto del backend + base de datos (A)
-- [ ] Proyecto Spring Boot 3.5.x (Web, Data JPA, Validation, H2, PostgreSQL) en `backend/`
-- [ ] Configurar `application.yml` (perfil local H2 + perfil producción PostgreSQL/Railway)
-- [ ] Definir esquema SQL (`schema.sql`) y entidad `Notification` (`id`, `recipientEmail`, `content`, `status`, `errorMessage`, `createdAt`)
+- [x] Proyecto Spring Boot (Web, Data JPA, Validation, H2, PostgreSQL) en `backend/`
+- [x] Configurar `application.yml` (perfil local H2 + perfil producción PostgreSQL/Railway)
+- [x] Definir esquema SQL (`schema.sql`) y entidad `Notification` (`id`, `recipientEmail`, `content`, `status`, `errorMessage`, `createdAt`)
 - **AC correspondientes:** `AC-001`, `AC-003`
 
 ### T3: API de notificaciones + llamada al Worker (A)
