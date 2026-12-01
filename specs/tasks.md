@@ -17,11 +17,11 @@ Trazabilidad completa respecto a los Criterios de Aceptación (`AC-001` a `AC-00
 - **AC correspondientes:** `AC-001`, `AC-003`
 
 ### T3: API de notificaciones + llamada al Worker (A)
-- [ ] Implementar `GET /health` → `{"status":"ok"}`
-- [ ] Implementar `POST /api/notifications`: validar `to` y `content`, guardar `PENDING`, llamar a `WORKER_URL`, actualizar a `SENT`/`FAILED`, responder `202 Accepted`
-- [ ] Implementar `GET /api/notifications`: orden descendente por fecha
-- [ ] Manejar errores `400` (correo vacío o inválido) y `503` (fallo de BD)
-- [ ] Pruebas unitarias e integración (`MockMvc`)
+- [x] Implementar `GET /health` → `{"status":"ok"}`
+- [x] Implementar `POST /api/notifications`: validar `to` y `content`, guardar `PENDING`, llamar a `WORKER_URL`, actualizar a `SENT`/`FAILED`, responder `202 Accepted`
+- [x] Implementar `GET /api/notifications`: orden descendente por fecha
+- [x] Manejar errores `400` (correo vacío o inválido) y `503` (fallo de BD)
+- [x] Pruebas unitarias e integración (`MockMvc`)
 - **AC correspondientes:** `AC-001`, `AC-002`, `AC-003`
 
 ### T4: Cloudflare Worker + Resend (B)
