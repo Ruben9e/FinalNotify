@@ -5,6 +5,7 @@ import static org.hamcrest.Matchers.is;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -150,5 +151,58 @@ class NotificationControllerTest {
                 .andExpect(jsonPath("$", hasSize(2)))
                 .andExpect(jsonPath("$[0].recipientEmail", is("second@example.com")))
                 .andExpect(jsonPath("$[1].recipientEmail", is("first@example.com")));
+    }
+
+    @Test
+    void listNotificationsFiltersBySentAndFailedStatus() throws Exception {
+        when(workerClient.sendEmail(anyString(), anyString(), anyString()))
+                .thenReturn(WorkerResult.success("sg_1"))
+                .thenReturn(WorkerResult.failure("SendGrid error"));
+
+        mockMvc.perform(post("/api/notifications")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"to":"ok@example.com","content":"Exitoso"}
+                                """))
+                .andExpect(status().isAccepted());
+
+        mockMvc.perform(post("/api/notifications")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"to":"fail@example.com","content":"Fallido"}
+                                """))
+                .andExpect(status().isAccepted());
+
+        mockMvc.perform(get("/api/notifications").param("status", "SENT"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].recipientEmail", is("ok@example.com")))
+                .andExpect(jsonPath("$[0].status", is("SENT")));
+
+        mockMvc.perform(get("/api/notifications").param("status", "FAILED"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].recipientEmail", is("fail@example.com")))
+                .andExpect(jsonPath("$[0].status", is("FAILED")));
+    }
+
+    @Test
+    void deleteNotificationsClearsHistory() throws Exception {
+        when(workerClient.sendEmail(anyString(), anyString(), anyString()))
+                .thenReturn(WorkerResult.success("sg_1"));
+
+        mockMvc.perform(post("/api/notifications")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"to":"student@example.com","content":"Aviso"}
+                                """))
+                .andExpect(status().isAccepted());
+
+        mockMvc.perform(delete("/api/notifications"))
+                .andExpect(status().isNoContent());
+
+        mockMvc.perform(get("/api/notifications"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(0)));
     }
 }

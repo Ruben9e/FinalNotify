@@ -64,8 +64,25 @@
       <section class="card" aria-labelledby="history-title">
         <div class="section-header">
           <h2 id="history-title">Historial de notificaciones recientes</h2>
-          <button id="refreshBtn" type="button" class="btn-secondary">
-            Actualizar lista
+          <div class="history-actions">
+            <button id="refreshBtn" type="button" class="btn-secondary">
+              Actualizar lista
+            </button>
+            <button id="clearHistoryBtn" type="button" class="btn-danger">
+              Borrar historial
+            </button>
+          </div>
+        </div>
+
+        <div class="filter-bar" role="group" aria-label="Filtrar notificaciones por estado">
+          <button type="button" class="btn-filter active" data-filter="ALL">
+            Todos
+          </button>
+          <button type="button" class="btn-filter" data-filter="SENT">
+            Enviados exitosos
+          </button>
+          <button type="button" class="btn-filter" data-filter="FAILED">
+            Correos fallidos
           </button>
         </div>
 

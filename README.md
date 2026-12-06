@@ -121,7 +121,8 @@ CREATE INDEX IF NOT EXISTS idx_notification_created_at
 | :--- | :--- | :--- | :--- |
 | `GET` | `/health` | Comprobación de salud | `200 OK` `{"status":"ok"}` |
 | `POST` | `/api/notifications` | Crea y dispara notificación | `202 Accepted` con objeto `NotificationResponse` |
-| `GET` | `/api/notifications` | Lista ordenada por `created_at DESC` | `200 OK` con array JSON |
+| `GET` | `/api/notifications` | Lista ordenada por `created_at DESC` (soporta `?status=SENT\|FAILED\|PENDING`) | `200 OK` con array JSON |
+| `DELETE` | `/api/notifications` | Borra todo el historial de notificaciones | `204 No Content` |
 
 #### Ejemplo `POST /api/notifications`
 ```json

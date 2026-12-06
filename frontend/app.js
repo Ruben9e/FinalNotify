@@ -39,6 +39,14 @@
     return Math.ceil((COOLDOWN_MS - elapsed) / 1000);
   }
 
+  function filterNotifications(items, filter = 'ALL') {
+    if (!Array.isArray(items)) return [];
+    if (filter === 'SENT' || filter === 'FAILED') {
+      return items.filter((item) => item && item.status === filter);
+    }
+    return items;
+  }
+
   function formatDate(isoDate) {
     if (!isoDate) return '';
     const date = new Date(isoDate);
@@ -71,11 +79,15 @@
     const cooldownHint = document.getElementById('cooldownHint');
     const feedback = document.getElementById('feedback');
     const refreshBtn = document.getElementById('refreshBtn');
+    const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+    const filterButtons = Array.from(document.querySelectorAll('.btn-filter'));
     const listState = document.getElementById('listState');
     const notificationsList = document.getElementById('notificationsList');
 
     let isSubmitting = false;
     let cooldownTimer = null;
+    let cachedItems = [];
+    let activeFilter = 'ALL';
 
     function showFeedback(type, title, detail) {
       feedback.className = `feedback ${type}`;
@@ -116,15 +128,40 @@
       cooldownTimer = setInterval(updateCooldownUI, 1000);
     }
 
+    function updateFilterButtons() {
+      const sentCount = filterNotifications(cachedItems, 'SENT').length;
+      const failedCount = filterNotifications(cachedItems, 'FAILED').length;
+      const labels = {
+        ALL: `Todos (${cachedItems.length})`,
+        SENT: `Enviados exitosos (${sentCount})`,
+        FAILED: `Correos fallidos (${failedCount})`,
+      };
+
+      for (const btn of filterButtons) {
+        const filter = btn.dataset.filter || 'ALL';
+        btn.textContent = labels[filter] || filter;
+        btn.classList.toggle('active', filter === activeFilter);
+      }
+    }
+
     function renderNotifications(items) {
       notificationsList.innerHTML = '';
-      if (!Array.isArray(items) || items.length === 0) {
-        listState.textContent = 'Aún no hay notificaciones registradas.';
+      updateFilterButtons();
+
+      const filtered = filterNotifications(items, activeFilter);
+      if (filtered.length === 0) {
+        if (activeFilter === 'SENT') {
+          listState.textContent = 'No hay correos enviados exitosos.';
+        } else if (activeFilter === 'FAILED') {
+          listState.textContent = 'No hay correos fallidos.';
+        } else {
+          listState.textContent = 'Aún no hay notificaciones registradas.';
+        }
         return;
       }
 
       listState.textContent = '';
-      for (const item of items) {
+      for (const item of filtered) {
         const li = document.createElement('li');
         li.className = 'notification-item';
 
@@ -183,9 +220,44 @@
           return;
         }
         const items = await response.json();
-        renderNotifications(items);
+        cachedItems = Array.isArray(items) ? items : [];
+        renderNotifications(cachedItems);
       } catch {
         listState.textContent = 'Servicio temporalmente no disponible';
+      }
+    }
+
+    async function clearHistory() {
+      if (
+        typeof window !== 'undefined' &&
+        typeof window.confirm === 'function' &&
+        !window.confirm('¿Seguro que deseas borrar todo el historial de notificaciones?')
+      ) {
+        return;
+      }
+
+      clearHistoryBtn.disabled = true;
+      try {
+        const response = await fetch(`${getBackendBaseUrl()}/api/notifications`, {
+          method: 'DELETE',
+        });
+
+        if (response.status === 503) {
+          showFeedback('error', 'Error al borrar historial', 'Servicio temporalmente no disponible');
+          return;
+        }
+        if (!response.ok) {
+          showFeedback('error', 'Error al borrar historial', 'No se pudo borrar el historial');
+          return;
+        }
+
+        cachedItems = [];
+        renderNotifications(cachedItems);
+        showFeedback('success', 'Historial borrado', 'Se eliminaron todas las notificaciones registradas.');
+      } catch {
+        showFeedback('error', 'Error al borrar historial', 'Servicio temporalmente no disponible');
+      } finally {
+        clearHistoryBtn.disabled = false;
       }
     }
 
@@ -263,6 +335,14 @@
     });
 
     refreshBtn.addEventListener('click', loadNotifications);
+    clearHistoryBtn.addEventListener('click', clearHistory);
+
+    for (const btn of filterButtons) {
+      btn.addEventListener('click', () => {
+        activeFilter = btn.dataset.filter || 'ALL';
+        renderNotifications(cachedItems);
+      });
+    }
 
     if (getRemainingCooldownSeconds(sessionStorage.getItem(COOLDOWN_STORAGE_KEY)) > 0) {
       updateCooldownUI();
@@ -280,6 +360,7 @@
     validateInput,
     summarizeContent,
     getRemainingCooldownSeconds,
+    filterNotifications,
     formatDate,
   };
 });

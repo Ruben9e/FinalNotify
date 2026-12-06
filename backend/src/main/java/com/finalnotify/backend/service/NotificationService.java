@@ -72,13 +72,22 @@ public class NotificationService {
     }
 
     /**
-     * Returns all notifications ordered from newest to oldest.
+     * Returns notifications ordered from newest to oldest, optionally filtered by status.
      */
-    public List<NotificationResponse> listRecent() {
-        return notificationRepository.findAllByOrderByCreatedAtDescIdDesc()
-                .stream()
+    public List<NotificationResponse> listRecent(NotificationStatus status) {
+        List<Notification> records = status == null
+                ? notificationRepository.findAllByOrderByCreatedAtDescIdDesc()
+                : notificationRepository.findByStatusOrderByCreatedAtDescIdDesc(status);
+        return records.stream()
                 .map(NotificationResponse::from)
                 .toList();
+    }
+
+    /**
+     * Deletes all persisted notification records from the history.
+     */
+    public void clearHistory() {
+        notificationRepository.deleteAllInBatch();
     }
 
     private String buildHtmlEmail(String plainContent) {

@@ -4,6 +4,7 @@ const {
   validateInput,
   summarizeContent,
   getRemainingCooldownSeconds,
+  filterNotifications,
 } = require('../app.js');
 const { createServer, normalizeBackendUrl } = require('../server.js');
 
@@ -35,6 +36,22 @@ test('getRemainingCooldownSeconds enforces 30 second limit', () => {
   assert.equal(getRemainingCooldownSeconds(now - 5_000, now), 25);
   assert.equal(getRemainingCooldownSeconds(now - 30_000, now), 0);
   assert.equal(getRemainingCooldownSeconds(null, now), 0);
+});
+
+test('filterNotifications filters ALL, SENT, and FAILED records', () => {
+  const items = [
+    { id: 1, status: 'SENT' },
+    { id: 2, status: 'FAILED' },
+    { id: 3, status: 'SENT' },
+  ];
+  assert.equal(filterNotifications(items, 'ALL').length, 3);
+  assert.deepEqual(filterNotifications(items, 'SENT'), [
+    { id: 1, status: 'SENT' },
+    { id: 3, status: 'SENT' },
+  ]);
+  assert.deepEqual(filterNotifications(items, 'FAILED'), [
+    { id: 2, status: 'FAILED' },
+  ]);
 });
 
 test('normalizeBackendUrl strips trailing slashes and adds https when missing', () => {
