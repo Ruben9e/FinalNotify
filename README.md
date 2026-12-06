@@ -155,7 +155,7 @@ CREATE INDEX IF NOT EXISTS idx_notification_created_at
 | Servicio | Variable | Valor por defecto / Ejemplo |
 | :--- | :--- | :--- |
 | **Worker** | `SENDGRID_API_KEY` | Secreto de SendGrid (`npx wrangler secret put SENDGRID_API_KEY`) |
-| **Worker** | `SENDGRID_FROM` | `FinalNotify <ruben9e@gmail.com>` |
+| **Worker** | `SENDGRID_FROM` | `FinalNotify <ruben9e@hotmail.com>` |
 | **Backend** | `PORT` | `8080` (asignado automáticamente en Railway) |
 | **Backend** | `SPRING_PROFILES_ACTIVE` | `prod` en Railway (`default` en local) |
 | **Backend** | `PGHOST`, `PGPORT`, `PGDATABASE`, `PGUSER`, `PGPASSWORD` | Inyectadas automáticamente por PostgreSQL en Railway |

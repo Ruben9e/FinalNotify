@@ -10,11 +10,11 @@ Sigue estos pasos **en orden** una vez que todo el código esté en el repositor
 
 ## 1. Desplegar el Worker y subir variables en la terminal de Cloudflare
 
-Necesitas una cuenta en [Cloudflare](https://dash.cloudflare.com) y una cuenta en [SendGrid](https://app.sendgrid.com) con una API Key y el remitente único `ruben9e@gmail.com` verificado.
+Necesitas una cuenta en [Cloudflare](https://dash.cloudflare.com) y una cuenta en [SendGrid](https://app.sendgrid.com) con una API Key y el remitente único `ruben9e@hotmail.com` verificado.
 
-### Paso 1.0: Verificar `ruben9e@gmail.com` y crear API Key en SendGrid
+### Paso 1.0: Verificar `ruben9e@hotmail.com` y crear API Key en SendGrid
 1. Inicia sesión en [SendGrid](https://app.sendgrid.com).
-2. Ve a **Settings → Sender Authentication → Single Sender Verification** y haz clic en **Create New Sender** usando `ruben9e@gmail.com` (luego abre tu bandeja de Gmail y haz clic en el enlace de verificación que envía SendGrid).
+2. Ve a **Settings → Sender Authentication → Single Sender Verification** y haz clic en **Create New Sender** usando `ruben9e@hotmail.com` (luego abre tu bandeja y haz clic en el enlace de verificación que envía SendGrid).
 3. Ve a **Settings → API Keys → Create API Key** (permisos *Full Access* o *Mail Send*), copia la clave (`SG....`).
 
 ### Paso 1.1: Entrar al directorio del Worker e instalar dependencias
@@ -39,7 +39,7 @@ Cuando la terminal te pida el valor, pega tu API Key de SendGrid (`SG....`) y pr
 El remitente estático ya queda configurado en `worker/wrangler.toml`:
 ```toml
 [vars]
-SENDGRID_FROM = "FinalNotify <ruben9e@gmail.com>"
+SENDGRID_FROM = "FinalNotify <ruben9e@hotmail.com>"
 ```
 *(Si en algún momento quieres sobrescribir el remitente sin editar `wrangler.toml`, puedes usar `npx wrangler secret put SENDGRID_FROM`)*.
 
@@ -159,7 +159,7 @@ Ejecuta estas pruebas desde la URL pública del frontend (idealmente también de
    - Backend `/health` → `{"status":"ok"}`
    - Frontend `/health` (si está en Railway) → `{"status":"ok"}`
 2. **Envío exitoso (`AC-001`, `AC-002`, `AC-003`):**
-   - Ingresa cualquier correo destinatario válido y un mensaje (el correo saldrá con remitente estático `FinalNotify <ruben9e@gmail.com>` vía SendGrid).
+   - Ingresa cualquier correo destinatario válido y un mensaje (el correo saldrá con remitente estático `FinalNotify <ruben9e@hotmail.com>` vía SendGrid).
    - Haz clic en **Enviar notificación**.
    - Debe mostrar `"Notificación enviada"`, estado `SENT`, aparecer en el historial ordenado por fecha descendente y llegar a la bandeja de entrada.
 3. **Límite de 30 segundos (`NFR-004`):**
@@ -167,4 +167,4 @@ Ejecuta estas pruebas desde la URL pública del frontend (idealmente también de
 4. **Casos límite:**
    - Correo vacío → `"El correo electrónico del destinatario es obligatorio"`.
    - Correo inválido (`abc`) → `"Formato de correo incorrecto"`.
-   - Worker sin `SENDGRID_API_KEY` o remitente `ruben9e@gmail.com` no verificado en SendGrid → estado `FAILED` con el motivo visible en pantalla y en el historial.
+   - Worker sin `SENDGRID_API_KEY` o remitente `ruben9e@hotmail.com` no verificado en SendGrid → estado `FAILED` con el motivo visible en pantalla y en el historial.

@@ -23,7 +23,7 @@ export interface SendGridMessage {
 }
 
 const SENDGRID_API_URL = 'https://api.sendgrid.com/v3/mail/send';
-const DEFAULT_FROM = 'FinalNotify <ruben9e@gmail.com>';
+const DEFAULT_FROM = 'FinalNotify <ruben9e@hotmail.com>';
 const DEFAULT_SUBJECT = 'Notificación de Fin de Trimestre';
 
 const CORS_HEADERS: Record<string, string> = {

@@ -3,12 +3,12 @@ import test from 'node:test';
 import { handleRequest, parseSenderAddress } from '../src/index.ts';
 
 test('parseSenderAddress handles display name and plain email', () => {
-  assert.deepEqual(parseSenderAddress('FinalNotify <ruben9e@gmail.com>'), {
-    email: 'ruben9e@gmail.com',
+  assert.deepEqual(parseSenderAddress('FinalNotify <ruben9e@hotmail.com>'), {
+    email: 'ruben9e@hotmail.com',
     name: 'FinalNotify',
   });
-  assert.deepEqual(parseSenderAddress('ruben9e@gmail.com'), {
-    email: 'ruben9e@gmail.com',
+  assert.deepEqual(parseSenderAddress('ruben9e@hotmail.com'), {
+    email: 'ruben9e@hotmail.com',
   });
 });
 
@@ -49,8 +49,8 @@ test('POST /send returns 200 with x-message-id when SendGrid succeeds', async ()
   const sentBody = JSON.parse(String(capturedInit?.body));
   assert.deepEqual(sentBody, {
     personalizations: [{ to: [{ email: 'destinatario@ejemplo.com' }] }],
-    from: { email: 'ruben9e@gmail.com', name: 'FinalNotify' },
-    reply_to: { email: 'ruben9e@gmail.com', name: 'FinalNotify' },
+    from: { email: 'ruben9e@hotmail.com', name: 'FinalNotify' },
+    reply_to: { email: 'ruben9e@hotmail.com', name: 'FinalNotify' },
     subject: 'Notas',
     content: [{ type: 'text/html', value: '<p>Hola</p>' }],
   });

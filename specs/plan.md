@@ -169,7 +169,7 @@ CREATE INDEX IF NOT EXISTS idx_notification_created_at
 | Componente | Variable | Descripción |
 | :--- | :--- | :--- |
 | **Worker** | `SENDGRID_API_KEY` | Secreto de API Key de SendGrid (`wrangler secret put SENDGRID_API_KEY`) |
-| **Worker** | `SENDGRID_FROM` | Remitente estático verificado (`FinalNotify <ruben9e@gmail.com>`) |
+| **Worker** | `SENDGRID_FROM` | Remitente estático verificado (`FinalNotify <ruben9e@hotmail.com>`) |
 | **Backend** | `DATABASE_URL` | JDBC o URI PostgreSQL de Railway (`jdbc:postgresql://...` o `DATABASE_URL` nativa) |
 | **Backend** | `PGHOST`, `PGPORT`, `PGDATABASE`, `PGUSER`, `PGPASSWORD` | Variables estándar inyectadas por Railway PostgreSQL |
 | **Backend** | `WORKER_URL` | URL pública del Worker (`https://<worker>.workers.dev`) |

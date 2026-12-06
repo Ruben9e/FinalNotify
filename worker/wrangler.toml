@@ -3,4 +3,4 @@ main = "src/index.ts"
 compatibility_date = "2025-01-01"
 
 [vars]
-SENDGRID_FROM = "FinalNotify <ruben9e@gmail.com>"
+SENDGRID_FROM = "FinalNotify <ruben9e@hotmail.com>"
