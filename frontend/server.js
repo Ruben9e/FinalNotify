@@ -12,7 +12,10 @@ const MIME_TYPES = {
 };
 
 function normalizeBackendUrl(rawUrl) {
-  const value = (rawUrl || 'http://localhost:8080').trim();
+  let value = (rawUrl || 'http://localhost:8080').trim();
+  if (!/^https?:\/\//i.test(value)) {
+    value = `https://${value}`;
+  }
   return value.replace(/\/+$/, '');
 }
 

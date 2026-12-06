@@ -3,4 +3,8 @@ main = "src/index.ts"
 compatibility_date = "2025-01-01"
 
 [vars]
+# Para enviar a cualquier destinatario en Resend, verifica un dominio en https://resend.com/domains
+# y actualiza RESEND_FROM con ese dominio (ej. "FinalNotify <notificaciones@tudominio.com>")
+# o configúralo con: npx wrangler secret put RESEND_FROM
 RESEND_FROM = "FinalNotify <onboarding@resend.dev>"
+RESEND_REPLY_TO = "ruben9e@gmail.com"

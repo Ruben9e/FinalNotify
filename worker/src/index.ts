@@ -3,6 +3,7 @@ import { Resend } from 'resend';
 export interface Env {
   RESEND_API_KEY?: string;
   RESEND_FROM?: string;
+  RESEND_REPLY_TO?: string;
 }
 
 export interface SendEmailPayload {
@@ -17,10 +18,12 @@ export interface EmailSender {
     to: string[];
     subject: string;
     html: string;
+    replyTo?: string;
   }): Promise<{ data: { id: string } | null; error: { message?: string } | null }>;
 }
 
 const DEFAULT_FROM = 'FinalNotify <onboarding@resend.dev>';
+const DEFAULT_REPLY_TO = 'ruben9e@gmail.com';
 const DEFAULT_SUBJECT = 'Notificación de Fin de Trimestre';
 
 const CORS_HEADERS: Record<string, string> = {
@@ -84,11 +87,13 @@ export async function handleRequest(
     try {
       const sender = createSender(env.RESEND_API_KEY.trim());
       const from = env.RESEND_FROM?.trim() || DEFAULT_FROM;
+      const replyTo = env.RESEND_REPLY_TO?.trim() || DEFAULT_REPLY_TO;
       const { data, error } = await sender.send({
         from,
         to: [to],
         subject,
         html,
+        replyTo,
       });
 
       if (error || !data?.id) {

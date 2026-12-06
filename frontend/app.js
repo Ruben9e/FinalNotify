@@ -54,7 +54,11 @@
       typeof window !== 'undefined' &&
       window.FINALNOTIFY_CONFIG &&
       window.FINALNOTIFY_CONFIG.BACKEND_URL;
-    return (configured || 'http://localhost:8080').replace(/\/+$/, '');
+    let url = (configured || 'http://localhost:8080').trim();
+    if (!/^https?:\/\//i.test(url)) {
+      url = `https://${url}`;
+    }
+    return url.replace(/\/+$/, '');
   }
 
   function initBrowserApp() {

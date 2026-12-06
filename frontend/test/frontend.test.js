@@ -37,10 +37,14 @@ test('getRemainingCooldownSeconds enforces 30 second limit', () => {
   assert.equal(getRemainingCooldownSeconds(null, now), 0);
 });
 
-test('normalizeBackendUrl strips trailing slashes', () => {
+test('normalizeBackendUrl strips trailing slashes and adds https when missing', () => {
   assert.equal(
     normalizeBackendUrl('https://api.railway.app///'),
     'https://api.railway.app',
+  );
+  assert.equal(
+    normalizeBackendUrl('backend-production.up.railway.app'),
+    'https://backend-production.up.railway.app',
   );
 });
 

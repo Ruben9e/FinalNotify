@@ -31,10 +31,14 @@ npx wrangler secret put RESEND_API_KEY
 ```
 Cuando la terminal te pida el valor, pega tu API Key de Resend (`re_...`) y presiona **Enter**.
 
-*(Opcional)* Si tienes un dominio verificado en Resend y quieres cambiar el remitente por defecto (`FinalNotify <onboarding@resend.dev>`), puedes subir también `RESEND_FROM` como secreto o editar `[vars]` en `worker/wrangler.toml`:
+Para enviar correos a **cualquier destinatario** (y no solo a tu propio correo `ruben9e@gmail.com`), debes verificar un dominio propio en [resend.com/domains](https://resend.com/domains) (agregando sus registros DNS) y configurar el remitente `RESEND_FROM` con ese dominio. Las respuestas llegarán igualmente a `ruben9e@gmail.com` gracias a `RESEND_REPLY_TO`:
 ```bash
 npx wrangler secret put RESEND_FROM
 # Ejemplo de valor: FinalNotify <notificaciones@tudominio.com>
+```
+*(Si deseas cambiar el correo de respuesta por defecto `ruben9e@gmail.com`)*:
+```bash
+npx wrangler secret put RESEND_REPLY_TO
 ```
 
 Para comprobar qué secretos quedaron cargados en Cloudflare:

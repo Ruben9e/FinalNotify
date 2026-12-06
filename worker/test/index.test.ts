@@ -36,6 +36,41 @@ test('POST /send returns 200 with id when Resend succeeds', async () => {
     to: ['student@example.com'],
     subject: 'Notas',
     html: '<p>Hola</p>',
+    replyTo: 'ruben9e@gmail.com',
+  });
+});
+
+test('POST /send allows overriding RESEND_REPLY_TO', async () => {
+  let capturedParams: unknown = null;
+  const response = await handleRequest(
+    new Request('http://localhost/send', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        to: 'student@example.com',
+        html: '<p>Hola</p>',
+      }),
+    }),
+    {
+      RESEND_API_KEY: 're_test_key',
+      RESEND_FROM: 'FinalNotify <noreply@example.com>',
+      RESEND_REPLY_TO: 'soporte@example.com',
+    },
+    () => ({
+      async send(params) {
+        capturedParams = params;
+        return { data: { id: 're_msg_100' }, error: null };
+      },
+    }),
+  );
+
+  assert.equal(response.status, 200);
+  assert.deepEqual(capturedParams, {
+    from: 'FinalNotify <noreply@example.com>',
+    to: ['student@example.com'],
+    subject: 'Notificación de Fin de Trimestre',
+    html: '<p>Hola</p>',
+    replyTo: 'soporte@example.com',
   });
 });
 
