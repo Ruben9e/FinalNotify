@@ -1,3 +1,2 @@
-RESEND_API_KEY=re_tu_api_key_aqui
-RESEND_FROM=FinalNotify <onboarding@resend.dev>
-RESEND_REPLY_TO=ruben9e@gmail.com
+SENDGRID_API_KEY=SG.tu_api_key_aqui
+SENDGRID_FROM=FinalNotify <ruben9e@gmail.com>

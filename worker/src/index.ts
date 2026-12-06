@@ -1,9 +1,6 @@
-import { Resend } from 'resend';
-
 export interface Env {
-  RESEND_API_KEY?: string;
-  RESEND_FROM?: string;
-  RESEND_REPLY_TO?: string;
+  SENDGRID_API_KEY?: string;
+  SENDGRID_FROM?: string;
 }
 
 export interface SendEmailPayload {
@@ -12,18 +9,21 @@ export interface SendEmailPayload {
   html?: string;
 }
 
-export interface EmailSender {
-  send(params: {
-    from: string;
-    to: string[];
-    subject: string;
-    html: string;
-    replyTo?: string;
-  }): Promise<{ data: { id: string } | null; error: { message?: string } | null }>;
+export interface SendGridAddress {
+  email: string;
+  name?: string;
 }
 
-const DEFAULT_FROM = 'FinalNotify <onboarding@resend.dev>';
-const DEFAULT_REPLY_TO = 'ruben9e@gmail.com';
+export interface SendGridMessage {
+  personalizations: Array<{ to: SendGridAddress[] }>;
+  from: SendGridAddress;
+  reply_to: SendGridAddress;
+  subject: string;
+  content: Array<{ type: string; value: string }>;
+}
+
+const SENDGRID_API_URL = 'https://api.sendgrid.com/v3/mail/send';
+const DEFAULT_FROM = 'FinalNotify <ruben9e@gmail.com>';
 const DEFAULT_SUBJECT = 'Notificación de Fin de Trimestre';
 
 const CORS_HEADERS: Record<string, string> = {
@@ -42,10 +42,21 @@ function jsonResponse(body: unknown, status = 200): Response {
   });
 }
 
+export function parseSenderAddress(rawFrom: string): SendGridAddress {
+  const trimmed = rawFrom.trim();
+  const match = trimmed.match(/^(.+?)\s*<([^>]+)>$/);
+  if (match) {
+    const name = match[1].replace(/^["']|["']$/g, '').trim();
+    const email = match[2].trim();
+    return name ? { email, name } : { email };
+  }
+  return { email: trimmed };
+}
+
 export async function handleRequest(
   request: Request,
   env: Env,
-  createSender: (apiKey: string) => EmailSender = (apiKey) => new Resend(apiKey).emails,
+  fetchImpl: typeof fetch = fetch,
 ): Promise<Response> {
   if (request.method === 'OPTIONS') {
     return new Response(null, { status: 204, headers: CORS_HEADERS });
@@ -80,30 +91,42 @@ export async function handleRequest(
       return jsonResponse({ error: 'El contenido HTML del correo es obligatorio' }, 400);
     }
 
-    if (!env.RESEND_API_KEY || env.RESEND_API_KEY.trim().length === 0) {
-      return jsonResponse({ error: 'RESEND_API_KEY no está configurada en Cloudflare' }, 500);
+    const apiKey = env.SENDGRID_API_KEY?.trim();
+    if (!apiKey) {
+      return jsonResponse({ error: 'SENDGRID_API_KEY no está configurada en Cloudflare' }, 500);
     }
 
+    const from = parseSenderAddress(env.SENDGRID_FROM?.trim() || DEFAULT_FROM);
+    const body: SendGridMessage = {
+      personalizations: [{ to: [{ email: to }] }],
+      from,
+      reply_to: from,
+      subject,
+      content: [{ type: 'text/html', value: html }],
+    };
+
     try {
-      const sender = createSender(env.RESEND_API_KEY.trim());
-      const from = env.RESEND_FROM?.trim() || DEFAULT_FROM;
-      const replyTo = env.RESEND_REPLY_TO?.trim() || DEFAULT_REPLY_TO;
-      const { data, error } = await sender.send({
-        from,
-        to: [to],
-        subject,
-        html,
-        replyTo,
+      const sgResponse = await fetchImpl(SENDGRID_API_URL, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(body),
       });
 
-      if (error || !data?.id) {
-        return jsonResponse(
-          { error: error?.message || 'El servicio de correo no pudo procesar el envío' },
-          502,
-        );
+      if (!sgResponse.ok) {
+        const errJson = (await sgResponse.json().catch(() => null)) as {
+          errors?: Array<{ message?: string }>;
+        } | null;
+        const message =
+          errJson?.errors?.[0]?.message ||
+          `SendGrid respondió con estado ${sgResponse.status}`;
+        return jsonResponse({ error: message }, 502);
       }
 
-      return jsonResponse({ id: data.id }, 200);
+      const messageId = sgResponse.headers.get('x-message-id') || 'sg_accepted';
+      return jsonResponse({ id: messageId }, 200);
     } catch (err) {
       const message =
         err instanceof Error && err.message

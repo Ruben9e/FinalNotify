@@ -18,7 +18,7 @@ Backend (Railway / Spring Boot 3.x + Java 17)
    │  2. Inserta notificación en PostgreSQL/H2 con estado PENDING
    │  3. Envía petición síncrona POST al Cloudflare Worker
    ▼
-Cloudflare Worker (TypeScript + Resend SDK) ──► API de Resend ──► Destinatario
+Cloudflare Worker (TypeScript + SendGrid API) ──► API de SendGrid ──► Destinatario
    │
    └── Devuelve 200 { "id": "..." } o 4xx/5xx { "error": "..." }
        → Backend actualiza estado a SENT o FAILED (+ error_message)
@@ -33,7 +33,7 @@ Cloudflare Worker (TypeScript + Resend SDK) ──► API de Resend ──► De
 | :--- | :--- | :--- | :--- |
 | **Backend** | Spring Boot 3.5.x (Java 17), Spring Web, Spring Data JPA, Validation | Railway | `railway up` |
 | **Base de datos** | PostgreSQL (Railway Plugin) / H2 en modo PostgreSQL (desarrollo local) | Railway | `railway add -d postgres` |
-| **Serverless** | Cloudflare Worker (TypeScript) + `resend` SDK | Cloudflare | `npx wrangler deploy` |
+| **Serverless** | Cloudflare Worker (TypeScript) + SendGrid API v3 | Cloudflare | `npx wrangler deploy` |
 | **Frontend** | HTML5 / CSS3 / JavaScript Vanilla + wrapper ligero Node (`server.js`) | Vercel o Railway | `vercel deploy --prod` / `railway up` |
 
 ---
@@ -153,7 +153,7 @@ CREATE INDEX IF NOT EXISTS idx_notification_created_at
   ```
 - **Respuesta error `400` / `500` / `502`:**
   ```json
-  { "error": "Descripción del error de Resend o validación" }
+  { "error": "Descripción del error de SendGrid o validación" }
   ```
 
 #### `GET /health`
@@ -168,8 +168,8 @@ CREATE INDEX IF NOT EXISTS idx_notification_created_at
 
 | Componente | Variable | Descripción |
 | :--- | :--- | :--- |
-| **Worker** | `RESEND_API_KEY` | Secreto de API Key de Resend (`wrangler secret put RESEND_API_KEY`) |
-| **Worker** | `RESEND_FROM` | Remitente verificado o `FinalNotify <onboarding@resend.dev>` |
+| **Worker** | `SENDGRID_API_KEY` | Secreto de API Key de SendGrid (`wrangler secret put SENDGRID_API_KEY`) |
+| **Worker** | `SENDGRID_FROM` | Remitente estático verificado (`FinalNotify <ruben9e@gmail.com>`) |
 | **Backend** | `DATABASE_URL` | JDBC o URI PostgreSQL de Railway (`jdbc:postgresql://...` o `DATABASE_URL` nativa) |
 | **Backend** | `PGHOST`, `PGPORT`, `PGDATABASE`, `PGUSER`, `PGPASSWORD` | Variables estándar inyectadas por Railway PostgreSQL |
 | **Backend** | `WORKER_URL` | URL pública del Worker (`https://<worker>.workers.dev`) |
@@ -184,7 +184,7 @@ CREATE INDEX IF NOT EXISTS idx_notification_created_at
    ```bash
    npm install
    npx wrangler login
-   npx wrangler secret put RESEND_API_KEY
+   npx wrangler secret put SENDGRID_API_KEY
    npx wrangler deploy
    ```
 2. **Backend (`backend/`):**

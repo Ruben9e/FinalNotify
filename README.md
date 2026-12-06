@@ -18,7 +18,7 @@ Backend (Spring Boot 4.2 / Java 17+)
    │  2. Registra en BD con estado PENDING
    │  3. Envía petición POST síncrona a WORKER_URL
    ▼
-Cloudflare Worker (TypeScript + Resend SDK) ──► API de Resend ──► Destinatario
+Cloudflare Worker (TypeScript + SendGrid API) ──► API de SendGrid ──► Destinatario
    │
    └── Responde { "id": "..." } o { "error": "..." }
        → Backend actualiza la notificación a SENT o FAILED (+ error_message)
@@ -54,7 +54,7 @@ Cloudflare Worker (TypeScript + Resend SDK) ──► API de Resend ──► De
 │           ├── application.yml       # Perfil local (H2 en modo PostgreSQL)
 │           ├── application-prod.yml  # Perfil producción (PostgreSQL Railway)
 │           └── schema.sql            # DDL oficial de la base de datos
-├── worker/                   # Cloudflare Worker en TypeScript con SDK de Resend
+├── worker/                   # Cloudflare Worker en TypeScript con API de SendGrid
 │   ├── package.json
 │   ├── tsconfig.json
 │   ├── wrangler.toml
@@ -138,7 +138,7 @@ CREATE INDEX IF NOT EXISTS idx_notification_created_at
 | Correo vacío | `400` | `{"error":"El correo electrónico del destinatario es obligatorio"}` |
 | Formato de correo inválido | `400` | `{"error":"Formato de correo incorrecto"}` |
 | Contenido vacío | `400` | `{"error":"El contenido del mensaje es obligatorio"}` |
-| Fallo en Worker / Resend | `202` | Objeto con `status: "FAILED"` y `errorMessage` |
+| Fallo en Worker / SendGrid | `202` | Objeto con `status: "FAILED"` y `errorMessage` |
 | Base de datos inaccesible | `503` | `{"error":"Servicio temporalmente no disponible"}` |
 
 ### Cloudflare Worker
@@ -146,7 +146,7 @@ CREATE INDEX IF NOT EXISTS idx_notification_created_at
 | Método | Ruta | Descripción | Respuesta |
 | :--- | :--- | :--- | :--- |
 | `GET` | `/health` | Comprobación de salud del Worker | `200 OK` `{"status":"ok"}` |
-| `POST` | `/send` | Envía el correo usando SDK de Resend | `200 {"id":"..."}` / `4xx-5xx {"error":"..."}` |
+| `POST` | `/send` | Envía el correo usando la API v3 de SendGrid | `200 {"id":"..."}` / `4xx-5xx {"error":"..."}` |
 
 ---
 
@@ -154,8 +154,8 @@ CREATE INDEX IF NOT EXISTS idx_notification_created_at
 
 | Servicio | Variable | Valor por defecto / Ejemplo |
 | :--- | :--- | :--- |
-| **Worker** | `RESEND_API_KEY` | Secreto de Resend (`npx wrangler secret put RESEND_API_KEY`) |
-| **Worker** | `RESEND_FROM` | `FinalNotify <onboarding@resend.dev>` |
+| **Worker** | `SENDGRID_API_KEY` | Secreto de SendGrid (`npx wrangler secret put SENDGRID_API_KEY`) |
+| **Worker** | `SENDGRID_FROM` | `FinalNotify <ruben9e@gmail.com>` |
 | **Backend** | `PORT` | `8080` (asignado automáticamente en Railway) |
 | **Backend** | `SPRING_PROFILES_ACTIVE` | `prod` en Railway (`default` en local) |
 | **Backend** | `PGHOST`, `PGPORT`, `PGDATABASE`, `PGUSER`, `PGPASSWORD` | Inyectadas automáticamente por PostgreSQL en Railway |

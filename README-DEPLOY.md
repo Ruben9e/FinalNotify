@@ -10,7 +10,12 @@ Sigue estos pasos **en orden** una vez que todo el código esté en el repositor
 
 ## 1. Desplegar el Worker y subir variables en la terminal de Cloudflare
 
-Necesitas una cuenta en [Cloudflare](https://dash.cloudflare.com) y una API Key de [Resend](https://resend.com/api-keys).
+Necesitas una cuenta en [Cloudflare](https://dash.cloudflare.com) y una cuenta en [SendGrid](https://app.sendgrid.com) con una API Key y el remitente único `ruben9e@gmail.com` verificado.
+
+### Paso 1.0: Verificar `ruben9e@gmail.com` y crear API Key en SendGrid
+1. Inicia sesión en [SendGrid](https://app.sendgrid.com).
+2. Ve a **Settings → Sender Authentication → Single Sender Verification** y haz clic en **Create New Sender** usando `ruben9e@gmail.com` (luego abre tu bandeja de Gmail y haz clic en el enlace de verificación que envía SendGrid).
+3. Ve a **Settings → API Keys → Create API Key** (permisos *Full Access* o *Mail Send*), copia la clave (`SG....`).
 
 ### Paso 1.1: Entrar al directorio del Worker e instalar dependencias
 ```bash
@@ -25,21 +30,18 @@ npx wrangler login
 Se abrirá tu navegador para autorizar Wrangler en tu cuenta de Cloudflare.
 
 ### Paso 1.3: Subir las variables/secretos en la terminal de Cloudflare
-El secreto obligatorio es `RESEND_API_KEY` (nunca se guarda en el código ni en GitHub):
+El secreto obligatorio es `SENDGRID_API_KEY` (nunca se guarda en el código ni en GitHub):
 ```bash
-npx wrangler secret put RESEND_API_KEY
+npx wrangler secret put SENDGRID_API_KEY
 ```
-Cuando la terminal te pida el valor, pega tu API Key de Resend (`re_...`) y presiona **Enter**.
+Cuando la terminal te pida el valor, pega tu API Key de SendGrid (`SG....`) y presiona **Enter**.
 
-Para enviar correos a **cualquier destinatario** (y no solo a tu propio correo `ruben9e@gmail.com`), debes verificar un dominio propio en [resend.com/domains](https://resend.com/domains) (agregando sus registros DNS) y configurar el remitente `RESEND_FROM` con ese dominio. Las respuestas llegarán igualmente a `ruben9e@gmail.com` gracias a `RESEND_REPLY_TO`:
-```bash
-npx wrangler secret put RESEND_FROM
-# Ejemplo de valor: FinalNotify <notificaciones@tudominio.com>
+El remitente estático ya queda configurado en `worker/wrangler.toml`:
+```toml
+[vars]
+SENDGRID_FROM = "FinalNotify <ruben9e@gmail.com>"
 ```
-*(Si deseas cambiar el correo de respuesta por defecto `ruben9e@gmail.com`)*:
-```bash
-npx wrangler secret put RESEND_REPLY_TO
-```
+*(Si en algún momento quieres sobrescribir el remitente sin editar `wrangler.toml`, puedes usar `npx wrangler secret put SENDGRID_FROM`)*.
 
 Para comprobar qué secretos quedaron cargados en Cloudflare:
 ```bash
@@ -157,7 +159,7 @@ Ejecuta estas pruebas desde la URL pública del frontend (idealmente también de
    - Backend `/health` → `{"status":"ok"}`
    - Frontend `/health` (si está en Railway) → `{"status":"ok"}`
 2. **Envío exitoso (`AC-001`, `AC-002`, `AC-003`):**
-   - Ingresa un correo válido (nota: en el plan gratuito de Resend sin dominio propio, `onboarding@resend.dev` solo envía al correo con el que creaste tu cuenta de Resend) y un mensaje.
+   - Ingresa cualquier correo destinatario válido y un mensaje (el correo saldrá con remitente estático `FinalNotify <ruben9e@gmail.com>` vía SendGrid).
    - Haz clic en **Enviar notificación**.
    - Debe mostrar `"Notificación enviada"`, estado `SENT`, aparecer en el historial ordenado por fecha descendente y llegar a la bandeja de entrada.
 3. **Límite de 30 segundos (`NFR-004`):**
@@ -165,4 +167,4 @@ Ejecuta estas pruebas desde la URL pública del frontend (idealmente también de
 4. **Casos límite:**
    - Correo vacío → `"El correo electrónico del destinatario es obligatorio"`.
    - Correo inválido (`abc`) → `"Formato de correo incorrecto"`.
-   - Worker sin `RESEND_API_KEY` o correo no autorizado por Resend → estado `FAILED` con el motivo visible en pantalla y en el historial.
+   - Worker sin `SENDGRID_API_KEY` o remitente `ruben9e@gmail.com` no verificado en SendGrid → estado `FAILED` con el motivo visible en pantalla y en el historial.

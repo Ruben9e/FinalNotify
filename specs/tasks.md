@@ -24,8 +24,8 @@ Trazabilidad completa respecto a los Criterios de Aceptación (`AC-001` a `AC-00
 - [x] Pruebas unitarias e integración (`MockMvc`)
 - **AC correspondientes:** `AC-001`, `AC-002`, `AC-003`
 
-### T4: Cloudflare Worker + Resend (B)
-- [x] Proyecto TypeScript en `worker/` con `wrangler.toml` y SDK `resend`
+### T4: Cloudflare Worker + SendGrid (B)
+- [x] Proyecto TypeScript en `worker/` con `wrangler.toml` y API v3 de SendGrid (`SENDGRID_FROM` estático `FinalNotify <ruben9e@gmail.com>`)
 - [x] Implementar `POST /send` y `GET /health`
 - [x] Configurar manejo de errores y CORS
 - [x] Pruebas unitarias con `node --test` y `tsc --noEmit`

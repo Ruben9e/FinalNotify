@@ -1,6 +1,16 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { handleRequest } from '../src/index.ts';
+import { handleRequest, parseSenderAddress } from '../src/index.ts';
+
+test('parseSenderAddress handles display name and plain email', () => {
+  assert.deepEqual(parseSenderAddress('FinalNotify <ruben9e@gmail.com>'), {
+    email: 'ruben9e@gmail.com',
+    name: 'FinalNotify',
+  });
+  assert.deepEqual(parseSenderAddress('ruben9e@gmail.com'), {
+    email: 'ruben9e@gmail.com',
+  });
+});
 
 test('GET /health returns 200 ok', async () => {
   const response = await handleRequest(new Request('http://localhost/health'), {});
@@ -8,92 +18,68 @@ test('GET /health returns 200 ok', async () => {
   assert.deepEqual(await response.json(), { status: 'ok' });
 });
 
-test('POST /send returns 200 with id when Resend succeeds', async () => {
-  let capturedParams: unknown = null;
+test('POST /send returns 200 with x-message-id when SendGrid succeeds', async () => {
+  let capturedUrl = '';
+  let capturedInit: RequestInit | undefined;
+
   const response = await handleRequest(
     new Request('http://localhost/send', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        to: 'student@example.com',
+        to: 'destinatario@ejemplo.com',
         subject: 'Notas',
         html: '<p>Hola</p>',
       }),
     }),
-    { RESEND_API_KEY: 're_test_key', RESEND_FROM: 'FinalNotify <noreply@example.com>' },
-    () => ({
-      async send(params) {
-        capturedParams = params;
-        return { data: { id: 're_msg_99' }, error: null };
-      },
-    }),
-  );
-
-  assert.equal(response.status, 200);
-  assert.deepEqual(await response.json(), { id: 're_msg_99' });
-  assert.deepEqual(capturedParams, {
-    from: 'FinalNotify <noreply@example.com>',
-    to: ['student@example.com'],
-    subject: 'Notas',
-    html: '<p>Hola</p>',
-    replyTo: 'ruben9e@gmail.com',
-  });
-});
-
-test('POST /send allows overriding RESEND_REPLY_TO', async () => {
-  let capturedParams: unknown = null;
-  const response = await handleRequest(
-    new Request('http://localhost/send', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        to: 'student@example.com',
-        html: '<p>Hola</p>',
-      }),
-    }),
-    {
-      RESEND_API_KEY: 're_test_key',
-      RESEND_FROM: 'FinalNotify <noreply@example.com>',
-      RESEND_REPLY_TO: 'soporte@example.com',
+    { SENDGRID_API_KEY: 'SG.test_key' },
+    async (input, init) => {
+      capturedUrl = String(input);
+      capturedInit = init;
+      return new Response(null, {
+        status: 202,
+        headers: { 'x-message-id': 'sg_msg_123' },
+      });
     },
-    () => ({
-      async send(params) {
-        capturedParams = params;
-        return { data: { id: 're_msg_100' }, error: null };
-      },
-    }),
   );
 
   assert.equal(response.status, 200);
-  assert.deepEqual(capturedParams, {
-    from: 'FinalNotify <noreply@example.com>',
-    to: ['student@example.com'],
-    subject: 'Notificación de Fin de Trimestre',
-    html: '<p>Hola</p>',
-    replyTo: 'soporte@example.com',
+  assert.deepEqual(await response.json(), { id: 'sg_msg_123' });
+  assert.equal(capturedUrl, 'https://api.sendgrid.com/v3/mail/send');
+  const sentBody = JSON.parse(String(capturedInit?.body));
+  assert.deepEqual(sentBody, {
+    personalizations: [{ to: [{ email: 'destinatario@ejemplo.com' }] }],
+    from: { email: 'ruben9e@gmail.com', name: 'FinalNotify' },
+    reply_to: { email: 'ruben9e@gmail.com', name: 'FinalNotify' },
+    subject: 'Notas',
+    content: [{ type: 'text/html', value: '<p>Hola</p>' }],
   });
 });
 
-test('POST /send returns 502 when Resend returns an error', async () => {
+test('POST /send returns 502 when SendGrid returns an error', async () => {
   const response = await handleRequest(
     new Request('http://localhost/send', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        to: 'student@example.com',
+        to: 'destinatario@ejemplo.com',
         html: '<p>Hola</p>',
       }),
     }),
-    { RESEND_API_KEY: 're_test_key' },
-    () => ({
-      async send() {
-        return { data: null, error: { message: 'Invalid domain' } };
-      },
-    }),
+    { SENDGRID_API_KEY: 'SG.test_key' },
+    async () =>
+      new Response(
+        JSON.stringify({
+          errors: [{ message: 'The from address does not match a verified Sender Identity.' }],
+        }),
+        { status: 403, headers: { 'Content-Type': 'application/json' } },
+      ),
   );
 
   assert.equal(response.status, 502);
-  assert.deepEqual(await response.json(), { error: 'Invalid domain' });
+  assert.deepEqual(await response.json(), {
+    error: 'The from address does not match a verified Sender Identity.',
+  });
 });
 
 test('POST /send returns 400 when recipient email is missing', async () => {
@@ -103,7 +89,7 @@ test('POST /send returns 400 when recipient email is missing', async () => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ to: '', html: '<p>Hola</p>' }),
     }),
-    { RESEND_API_KEY: 're_test_key' },
+    { SENDGRID_API_KEY: 'SG.test_key' },
   );
 
   assert.equal(response.status, 400);
@@ -112,7 +98,7 @@ test('POST /send returns 400 when recipient email is missing', async () => {
   });
 });
 
-test('POST /send returns 500 when RESEND_API_KEY is missing', async () => {
+test('POST /send returns 500 when SENDGRID_API_KEY is missing', async () => {
   const response = await handleRequest(
     new Request('http://localhost/send', {
       method: 'POST',
@@ -124,6 +110,6 @@ test('POST /send returns 500 when RESEND_API_KEY is missing', async () => {
 
   assert.equal(response.status, 500);
   assert.deepEqual(await response.json(), {
-    error: 'RESEND_API_KEY no está configurada en Cloudflare',
+    error: 'SENDGRID_API_KEY no está configurada en Cloudflare',
   });
 });
